@@ -73,7 +73,7 @@ export const leadershipTeam: LeadershipMember[] = [
     fullBio:
       "Joyce Gituro is an accomplished communication and media professional currently serving as the Director, Communication at UTU CREST GLOBAL. She brings with her extensive experience in strategic communication, public relations, media relations, brand management, and stakeholder engagement gained through years of working in the media and corporate communication space. Joyce has successfully led and supported numerous high-impact campaigns, corporate branding initiatives, media productions, and public engagement programs across different sectors. Her strong background in storytelling, audience engagement, and reputation management continues to position her as a dynamic leader passionate about impactful communication, brand growth, and community empowerment.",
     image:
-      "/images/joy1.jpg",
+      "/images/fin.png",
     expertise: [
       "Workforce Operations",
       "Labor Compliance & NEA Regulations",
