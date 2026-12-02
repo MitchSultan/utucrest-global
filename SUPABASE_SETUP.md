@@ -9,6 +9,10 @@ This guide details how your Supabase backend is configured and used to power Utu
 The complete SQL schema is located in [`supabase/migrations/001_initial_schema.sql`](./supabase/migrations/001_initial_schema.sql).
 The admin dashboard security and submission RPCs are in
 [`supabase/migrations/002_admin_dashboard.sql`](./supabase/migrations/002_admin_dashboard.sql).
+The job-application RPC fix for existing deployments is in
+[`supabase/migrations/003_fix_job_application_candidate_id_ambiguity.sql`](./supabase/migrations/003_fix_job_application_candidate_id_ambiguity.sql).
+The recruitment-agency dashboard expansion (additive tables and columns) is in
+[`supabase/migrations/20261202180000_recruitment_dashboard.sql`](./supabase/migrations/20261202180000_recruitment_dashboard.sql).
 
 ### Key Tables & Entities:
 | Table Name | Description | Purpose |
@@ -25,6 +29,19 @@ The admin dashboard security and submission RPCs are in
 | `sectors` | Industry taxonomy | FMCG, Healthcare, Logistics, BPS, Construction, Hospitality, Technical, etc. |
 | `insights` | Thought leadership | Published articles and worker guides |
 | `activity_log` | Audit trail | System modifications and status changes |
+| `employers` | Client CRM | Employer organizations, corridor, EOR/recruitment model, zero-fee compliance |
+| `candidate_certifications` | Credentials | Candidate licenses and certifications with status |
+| `candidate_documents` | CV versions | Versioned CVs, cover letters, and training certificates (never passports/IDs) |
+| `candidate_evaluations` | Scorecards | Multi-evaluator 1-5 ratings (communication, skills, attitude, readiness) |
+| `candidate_assessments` | Readiness tests | Percentage assessment scores and pass/fail records |
+| `candidate_notes` | Recruiter notes | Pinned and chronological recruiter notes |
+| `interviews` | Scheduling | Scheduled and completed interviews with feedback and ratings |
+| `communications` | Messages log | Logged email, WhatsApp, call, and SMS touchpoints |
+| `email_templates` | Email settings | Reusable templates (interview invite, congratulations, rejection, welcome) |
+| `training_records` | Worker readiness | Training module enrollment and completion percentages |
+| `placements` | Placements & EOR | Deployed workers, PAYE/NSSF/AHL/WIBA status, zero-fee & contract flags |
+| `welfare_checkins` | Welfare log | Post-deployment wellbeing check-ins and grievance escalation tracking |
+| `follow_up_tasks` | Action tasks | Recruiter follow-up tasks linked to candidates or jobs |
 
 ---
 
@@ -37,6 +54,7 @@ The admin dashboard security and submission RPCs are in
 4. Open the file `supabase/migrations/001_initial_schema.sql` in your project folder, copy its contents, paste them into the SQL editor, and click **Run**.
 5. All 14 tables, lookup sectors, seed jobs, functions, triggers, and Row Level Security (RLS) policies will be deployed instantly.
 6. Run `002_admin_dashboard.sql` after the initial schema to enable admin-only reads for personal submissions and admin content management.
+7. Run `003_fix_job_application_candidate_id_ambiguity.sql` to install the unambiguous job-application RPC. This step is required for projects that have already run the earlier migrations.
 
 ### Step C: Enable Dashboard Access
 1. Create an account in Supabase Authentication for each staff member who needs access. Public sign-up is not enabled by the website.

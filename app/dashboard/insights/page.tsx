@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { InsightEditor } from "@/components/dashboard/InsightEditor";
+import { DeleteInsightButton } from "@/components/dashboard/DeleteInsightButton";
 import { requireAdmin } from "@/lib/admin";
 
 export default async function DashboardInsightsPage() {
   const { supabase } = await requireAdmin();
   const { data: insights, error } = await supabase
     .from("insights")
-    .select("id, slug, title, category, status, published_date, updated_at")
+    .select("*")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -30,19 +31,30 @@ export default async function DashboardInsightsPage() {
         {insights?.length ? (
           <ul className="divide-y divide-border">
             {insights.map((insight) => (
-              <li key={insight.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                <div>
-                  <p className="font-medium text-ink">{insight.title}</p>
-                  <p className="mt-1 text-sm text-charcoal/70">{insight.category}</p>
+              <li key={insight.id} className="space-y-3 px-5 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-medium text-ink">{insight.title}</p>
+                    <p className="mt-1 text-sm text-charcoal/70">{insight.category}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="rounded-full bg-mist px-3 py-1 text-xs font-medium capitalize">{insight.status}</span>
+                    {insight.status === "published" && (
+                      <Link href={`/insights/${insight.slug}`} className="text-sm font-medium text-deep-teal hover:underline">
+                        View
+                      </Link>
+                    )}
+                    <DeleteInsightButton insightId={insight.id} title={insight.title} />
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="rounded-full bg-mist px-3 py-1 text-xs font-medium capitalize">{insight.status}</span>
-                  {insight.status === "published" && (
-                    <Link href={`/insights/${insight.slug}`} className="text-sm font-medium text-deep-teal hover:underline">
-                      View
-                    </Link>
-                  )}
-                </div>
+                <details>
+                  <summary className="w-fit cursor-pointer text-sm font-medium text-deep-teal hover:underline">
+                    Edit article
+                  </summary>
+                  <div className="mt-4">
+                    <InsightEditor insight={insight} />
+                  </div>
+                </details>
               </li>
             ))}
           </ul>

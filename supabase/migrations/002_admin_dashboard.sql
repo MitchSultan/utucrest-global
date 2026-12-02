@@ -139,7 +139,7 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  candidate_id UUID;
+  v_candidate_id UUID;
   job_record public.jobs%ROWTYPE;
   name_parts TEXT[];
   clean_email TEXT := lower(trim(p_email));
@@ -171,16 +171,16 @@ BEGIN
     true, false, 'registered'
   )
   ON CONFLICT (email) DO NOTHING
-  RETURNING id INTO candidate_id;
+  RETURNING id INTO v_candidate_id;
 
-  IF candidate_id IS NULL THEN
-    SELECT id INTO candidate_id FROM public.candidates WHERE email = clean_email;
+  IF v_candidate_id IS NULL THEN
+    SELECT id INTO v_candidate_id FROM public.candidates WHERE email = clean_email;
   END IF;
 
   INSERT INTO public.job_applications (
     job_id, candidate_id, cover_letter, cv_url, status
   ) VALUES (
-    job_record.id, candidate_id, NULLIF(trim(COALESCE(p_message, '')), ''),
+    job_record.id, v_candidate_id, NULLIF(trim(COALESCE(p_message, '')), ''),
     p_cv_url, 'submitted'
   )
   ON CONFLICT (job_id, candidate_id) DO NOTHING;

@@ -71,8 +71,9 @@ export async function getPublicJobs(): Promise<Job[]> {
     const supabase = createClient(await cookies());
     const { data, error } = await supabase
       .from("jobs")
-      .select("slug, title, employer, sector_name, location, employment_type, posted_date, summary, responsibilities, requirements, benefits, candidate_notes")
+      .select("slug, title, employer, sector_name, location, employment_type, posted_date, summary, responsibilities, requirements, benefits, candidate_notes, is_featured")
       .eq("status", "published")
+      .order("is_featured", { ascending: false })
       .order("posted_date", { ascending: false });
 
     if (error) {

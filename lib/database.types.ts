@@ -64,6 +64,12 @@ export interface DbJob {
   candidate_notes: string | null;
   status: JobStatus;
   is_featured: boolean;
+  is_urgent?: boolean;
+  destination_corridor?: string | null;
+  required_skills?: string[];
+  employer_id?: string | null;
+  assigned_recruiter?: string | null;
+  filled_at?: string | null;
   view_count: number;
   created_at: string;
   updated_at: string;
@@ -78,6 +84,8 @@ export interface DbCandidate {
   date_of_birth: string | null;
   nationality: string;
   location: string | null;
+  county?: string | null;
+  country?: string | null;
   skill_level: SkillLevel | null;
   years_experience: number | null;
   current_title: string | null;
@@ -90,6 +98,21 @@ export interface DbCandidate {
   preferred_sectors: string[];
   preferred_locations: string[];
   preferred_employment_types: string[];
+  destination_preference?: string[];
+  languages?: string[];
+  availability?: string | null;
+  source?: string | null;
+  assigned_recruiter?: string | null;
+  tags?: string[];
+  is_shortlisted?: boolean;
+  is_archived?: boolean;
+  archived_at?: string | null;
+  photo_url?: string | null;
+  compliance_good_conduct_status?: string;
+  compliance_medical_status?: string;
+  references_verified?: boolean;
+  consent_recorded_at?: string | null;
+  last_reviewed_at?: string | null;
   open_to_relocation: boolean;
   open_to_international: boolean;
   salary_expectation_min: number | null;
@@ -148,9 +171,203 @@ export interface DbJobApplication {
   status: ApplicationStatus;
   internal_notes: string | null;
   rating: number | null;
+  assigned_recruiter?: string | null;
+  match_score?: number | null;
+  stage_updated_at?: string | null;
+  source?: string | null;
   applied_at: string;
   reviewed_at: string | null;
   updated_at: string;
+}
+
+export type Corridor = "Kenya" | "Europe" | "Middle East" | "Asia";
+
+export interface DbEmployer {
+  id: string;
+  name: string;
+  sector: string | null;
+  country: string;
+  county_or_city: string | null;
+  corridor: Corridor;
+  service_model: "recruitment" | "outsourcing_eor" | "training" | "hr_consulting";
+  contact_name: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  website: string | null;
+  status: "lead" | "active" | "paused" | "closed";
+  contract_notes: string | null;
+  compliance_verified: boolean;
+  zero_fee_agreement_signed: boolean;
+  assigned_recruiter: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbCandidateCertification {
+  id: string;
+  candidate_id: string;
+  name: string;
+  issuing_body: string | null;
+  issued_year: number | null;
+  expiry_year: number | null;
+  credential_status: "declared" | "verified" | "expired";
+  created_at: string;
+}
+
+export interface DbCandidateDocument {
+  id: string;
+  candidate_id: string;
+  doc_type: "cv" | "cover_letter" | "portfolio" | "training_certificate" | "other";
+  file_name: string;
+  file_url: string;
+  version: number;
+  is_primary: boolean;
+  uploaded_by: string | null;
+  created_at: string;
+}
+
+export interface DbCandidateEvaluation {
+  id: string;
+  candidate_id: string;
+  job_id: string | null;
+  evaluator_email: string;
+  evaluator_name: string | null;
+  communication_score: number;
+  skills_score: number;
+  attitude_score: number;
+  readiness_score: number;
+  overall_score: number;
+  recommendation: "strong_yes" | "yes" | "consider" | "no";
+  comments: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbCandidateAssessment {
+  id: string;
+  candidate_id: string;
+  title: string;
+  category: string;
+  score_percent: number;
+  pass_mark: number;
+  passed: boolean;
+  assessed_at: string;
+  notes: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface DbCandidateNote {
+  id: string;
+  candidate_id: string;
+  author_email: string;
+  note: string;
+  is_pinned: boolean;
+  created_at: string;
+}
+
+export interface DbInterview {
+  id: string;
+  candidate_id: string;
+  job_id: string | null;
+  application_id: string | null;
+  title: string;
+  interview_type: "screening" | "technical" | "employer_panel" | "orientation" | "final";
+  scheduled_at: string;
+  duration_minutes: number;
+  location_or_link: string | null;
+  interviewer: string | null;
+  status: "scheduled" | "completed" | "cancelled" | "no_show" | "rescheduled";
+  rating: number | null;
+  feedback: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbCommunication {
+  id: string;
+  candidate_id: string | null;
+  employer_id: string | null;
+  channel: "email" | "whatsapp" | "call" | "sms";
+  direction: "outbound" | "inbound" | "note";
+  recipient: string | null;
+  subject: string | null;
+  body: string;
+  template_key: string | null;
+  status: "logged" | "sent" | "failed";
+  sent_by: string | null;
+  created_at: string;
+}
+
+export interface DbEmailTemplate {
+  key: string;
+  name: string;
+  subject: string;
+  body: string;
+  updated_at: string;
+}
+
+export interface DbTrainingRecord {
+  id: string;
+  candidate_id: string;
+  module_name: string;
+  cohort: string | null;
+  status: "enrolled" | "in_progress" | "completed";
+  completion_percent: number;
+  completed_at: string | null;
+  trainer: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbPlacement {
+  id: string;
+  candidate_id: string;
+  job_id: string | null;
+  employer_id: string | null;
+  employer_name: string;
+  role_title: string;
+  corridor: Corridor;
+  employment_model: "direct_placement" | "outsourced_eor";
+  deployment_date: string;
+  contract_transparent: boolean;
+  zero_fee_confirmed: boolean;
+  documents_returned_confirmed: boolean;
+  payroll_paye_status: "n/a" | "active" | "pending";
+  payroll_nssf_status: "n/a" | "active" | "pending";
+  payroll_ahl_status: "n/a" | "active" | "pending";
+  payroll_wiba_status: "n/a" | "active" | "pending";
+  status: "active" | "completed" | "ended_early";
+  grievance_flag: boolean;
+  grievance_notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbWelfareCheckin {
+  id: string;
+  placement_id: string;
+  candidate_id: string;
+  checkin_date: string;
+  channel: string;
+  wellbeing_status: "good" | "needs_support" | "urgent_escalation";
+  summary: string;
+  recorded_by: string | null;
+  created_at: string;
+}
+
+export interface DbFollowUpTask {
+  id: string;
+  title: string;
+  candidate_id: string | null;
+  job_id: string | null;
+  due_date: string | null;
+  priority: "low" | "medium" | "high";
+  is_completed: boolean;
+  assigned_to: string | null;
+  created_at: string;
 }
 
 export interface DbInquiry {

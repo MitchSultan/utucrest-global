@@ -15,7 +15,10 @@ export function PathAwareSiteLayout({
   mobileActions: ReactNode;
 }) {
   const pathname = usePathname();
-  const isAdminRoute = pathname === "/login" || pathname.startsWith("/dashboard");
+  const isAdminRoute =
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/auth/");
 
   if (isAdminRoute) return children;
 

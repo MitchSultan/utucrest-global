@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Menu, Phone } from "lucide-react";
+import { ChevronDown, Menu, Phone, UserRound } from "lucide-react";
 import { mainNavigation } from "@/content/navigation";
 import { siteConfig } from "@/content/site";
 import { Logo } from "./Logo";
@@ -70,6 +70,14 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/login"
+              className="rounded-md p-2 text-charcoal hover:bg-mist hover:text-ink"
+              aria-label="Log in"
+              title="Log in"
+            >
+              <UserRound className="size-5" aria-hidden="true" />
+            </Link>
             <a
               href={`tel:${siteConfig.contact.phone.replace(/\s/g, "")}`}
               className="hidden rounded-md p-2 text-charcoal hover:bg-mist xl:block"
