@@ -11,17 +11,19 @@ export async function uploadCVFile(file: File, email: string): Promise<{ url: st
     const timestamp = Date.now();
     const filePath = `candidates/${cleanEmail}/${timestamp}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
 
-    // Try uploading to 'cvs' bucket first, fallback to 'resumes'
-    let uploadResult = await supabase.storage.from("cvs").upload(filePath, file, {
+    // The timestamped path is unique, so an insert-only upload avoids needing public update policies.
+    let bucketName = "cvs";
+    let uploadResult = await supabase.storage.from(bucketName).upload(filePath, file, {
       cacheControl: "3600",
-      upsert: true,
+      upsert: false,
     });
 
     if (uploadResult.error && uploadResult.error.message.includes("Bucket not found")) {
       // Attempt with 'resumes' bucket
-      uploadResult = await supabase.storage.from("resumes").upload(filePath, file, {
+      bucketName = "resumes";
+      uploadResult = await supabase.storage.from(bucketName).upload(filePath, file, {
         cacheControl: "3600",
-        upsert: true,
+        upsert: false,
       });
     }
 
@@ -31,7 +33,7 @@ export async function uploadCVFile(file: File, email: string): Promise<{ url: st
     }
 
     // Try to get public URL or signed path
-    const { data: publicUrlData } = supabase.storage.from("cvs").getPublicUrl(filePath);
+    const { data: publicUrlData } = supabase.storage.from(bucketName).getPublicUrl(filePath);
     return {
       url: publicUrlData?.publicUrl || filePath,
       filename: file.name,

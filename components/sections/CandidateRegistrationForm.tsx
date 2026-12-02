@@ -84,6 +84,10 @@ export function CandidateRegistrationForm() {
       // 1. Upload CV file to Supabase Storage if provided
       if (selectedFile) {
         const uploadRes = await uploadCVFile(selectedFile, email);
+        if (!uploadRes.url) {
+          setSubmitError("Your CV could not be uploaded. Please try again or contact us for help.");
+          return;
+        }
         cvUrl = uploadRes.url;
         cvFilename = uploadRes.filename;
       }

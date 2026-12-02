@@ -77,10 +77,20 @@ Admins can create draft or published jobs and articles at `/dashboard/jobs` and 
 3. Set the **Bucket name** to: `cvs`
 4. Set **Public bucket** to `ON` (or `OFF` if you prefer signed URLs; the code supports both).
 5. Click **Save bucket**.
-6. Under **Policies** for `cvs`:
-   - Click **New Policy**.
-   - Select **Enable read access for all users** (or authenticated staff).
-   - Select **Enable upload access for public/anon users** with condition: `bucket_id = 'cvs'`.
+6. In the SQL Editor, allow new CV uploads to the candidate folder:
+
+   ```sql
+   CREATE POLICY "Allow candidate CV uploads"
+   ON storage.objects
+   FOR INSERT
+   TO anon, authenticated
+   WITH CHECK (
+     bucket_id = 'cvs'
+     AND (storage.foldername(name))[1] = 'candidates'
+   );
+   ```
+
+   The upload uses a unique timestamped path and does not overwrite existing files, so an INSERT policy is sufficient. Public bucket access controls downloads; it does not grant upload permission.
 
 ---
 

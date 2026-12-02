@@ -75,6 +75,12 @@ export function ApplyModal({ job, onClose }: { job: Job; onClose: () => void }) 
 
       if (selectedFile) {
         const uploadRes = await uploadCVFile(selectedFile, email);
+        if (!uploadRes.url) {
+          setErrors({
+            form: `Your CV could not be uploaded. Please try again or email ${siteConfig.contact.email}.`,
+          });
+          return;
+        }
         cvUrl = uploadRes.url;
         cvFilename = uploadRes.filename;
       }
